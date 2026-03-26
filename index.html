@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Tejas V Krishna</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* === RESET === */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+:root {
+  --white: #ffffff;
+  --off-white: #f8f8f8;
+  --black: #0a0a0a;
+  --gray-100: #f3f3f3;
+  --gray-200: #e5e5e5;
+  --gray-400: #999999;
+  --gray-600: #555555;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'DM Sans', -apple-system, sans-serif;
+}
+body {
+  background: var(--white); color: var(--black);
+  font-family: var(--sans); font-weight: 400; font-size: 15px;
+  line-height: 1.7; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--black); color: var(--white); }
+
+/* === LOADING SCREEN (kept dark) === */
+.loader { position: fixed; inset: 0; z-index: 99999; background: #050505; transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1); }
+.loader.fade-out { opacity: 0; pointer-events: none; }
+.loader-label { position: absolute; top: 32px; left: 32px; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.3em; font-family: var(--sans); opacity: 0; transform: translateY(-20px); animation: loaderSlideIn 0.6s cubic-bezier(0.4,0,0.2,1) 0.1s forwards; }
+.loader-words { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.loader-word { font-family: var(--serif); font-style: italic; font-size: clamp(36px,8vw,80px); color: rgba(245,245,245,0.8); position: absolute; opacity: 0; transform: translateY(20px); }
+.loader-word.word-enter { animation: wordIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
+.loader-word.word-exit { animation: wordOut 0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
+.loader-counter { position: absolute; bottom: 32px; right: 32px; font-family: var(--serif); font-size: clamp(48px,10vw,120px); color: #f5f5f5; font-variant-numeric: tabular-nums; opacity: 0; transform: translateY(20px); animation: loaderSlideIn 0.6s cubic-bezier(0.4,0,0.2,1) 0.1s forwards; }
+.loader-track { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(31,31,31,0.5); }
+.loader-fill { height: 100%; transform-origin: left; background: linear-gradient(90deg,#dc2626,#991b1b); box-shadow: 0 0 8px rgba(220,38,38,0.35); transform: scaleX(0); transition: transform 0.1s linear; }
+@keyframes loaderSlideIn { to { opacity:1; transform:translateY(0); } }
+@keyframes wordIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes wordOut { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(-20px)} }
+@media(min-width:768px) { .loader-label{top:48px;left:48px;font-size:13px} .loader-counter{bottom:48px;right:48px} }
+
+/* Page content hidden while loading */
+.page-content { opacity: 0; transition: opacity 0.5s ease-out; }
+.page-content.visible { opacity: 1; }
+
+/* === SCROLL ANIMATIONS === */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.7s cubic-bezier(0.25,0.1,0,1), transform 0.7s cubic-bezier(0.25,0.1,0,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); transition-delay: var(--d,0s); }
+
+/* === NAV === */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 48px; background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px); border-bottom: 1px solid var(--gray-200);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--sans); font-weight: 600; font-size: 18px;
+}
+.nav-logo::before {
+  content: ''; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--black); display: inline-block;
+}
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-link { font-size: 14px; color: var(--gray-600); transition: color 0.25s; }
+.nav-link:hover { color: var(--black); }
+.nav-cta {
+  font-size: 13px; padding: 8px 20px; border: 1px solid var(--black);
+  border-radius: 999px; transition: all 0.25s;
+}
+.nav-cta:hover { background: var(--black); color: var(--white); }
+/* === HERO === */
+.hero {
+  padding: 140px 48px 80px; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  position: relative;
+}
+.hero-grid {
+  display: grid; grid-template-columns: 1fr auto; gap: 40px;
+  align-items: end; width: 100%;
+}
+.hero-photo {
+  width: 280px; height: 340px; background: var(--gray-100);
+  border-radius: 8px; overflow: hidden; position: relative;
+}
+.hero-photo-placeholder {
+  width: 100%; height: 100%; display: flex; align-items: center;
+  justify-content: center; background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+}
+.hero-photo-placeholder svg { width: 80px; opacity: 0.3; }
+.hero-title {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(56px, 9vw, 130px); line-height: 0.95;
+  letter-spacing: -0.02em; margin-bottom: 24px;
+}
+.hero-desc {
+  font-size: 13px; color: var(--gray-600); max-width: 280px;
+  line-height: 1.7; margin-top: 20px;
+}
+.hero-desc strong { color: var(--black); font-weight: 500; }
+/* === MARQUEE === */
+.marquee-section {
+  padding: 28px 0; border-top: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--gray-200); overflow: hidden;
+}
+.marquee-track {
+  display: flex; gap: 48px; animation: marqueeScroll 20s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  font-size: 15px; font-weight: 500; color: var(--gray-400);
+  white-space: nowrap; display: flex; align-items: center; gap: 10px;
+  letter-spacing: 0.02em;
+}
+.marquee-item::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gray-400); flex-shrink: 0;
+}
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+/* === ABOUT === */
+.section-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 500; color: var(--gray-600);
+  border: 1px solid var(--gray-200); border-radius: 999px;
+  padding: 6px 16px; margin-bottom: 40px; text-transform: capitalize;
+}
+.section-tag::before {
+  content: ''; width: 5px; height: 5px; background: var(--black);
+  border-radius: 50%;
+}
+.about { padding: 100px 48px; }
+.about-heading {
+  font-family: var(--serif); font-size: clamp(30px, 4vw, 48px);
+  font-weight: 400; line-height: 1.25; max-width: 600px;
+  margin-bottom: 60px;
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  align-items: start;
+}
+.about-img {
+  width: 100%; aspect-ratio: 4/3; background: var(--gray-100);
+  border-radius: 12px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.about-img-placeholder {
+  width: 60px; height: 60px; border-radius: 50%;
+  border: 2px solid var(--gray-400); display: flex;
+  align-items: center; justify-content: center;
+}
+.about-img-placeholder::after {
+  content: ''; width: 0; height: 0;
+  border-left: 16px solid var(--gray-400);
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  margin-left: 4px;
+}
+.about-stats { padding-top: 20px; }
+.about-desc {
+  font-size: 13px; color: var(--gray-600); line-height: 1.8;
+  margin-bottom: 32px;
+}
+.stat-item { margin-bottom: 24px; }
+.stat-number {
+  font-family: var(--serif); font-size: clamp(40px, 5vw, 64px);
+  font-weight: 400; line-height: 1; margin-bottom: 4px;
+}
+.stat-label { font-size: 12px; color: var(--gray-400); line-height: 1.5; }
+/* === SERVICES === */
+.services { padding: 100px 48px; }
+.services-heading {
+  font-family: var(--serif); font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 400; line-height: 1.25; max-width: 420px;
+  margin-bottom: 16px;
+}
+.services-desc {
+  font-size: 13px; color: var(--gray-600); max-width: 380px;
+  margin-bottom: 32px; line-height: 1.7;
+}
+.services-layout {
+  display: grid; grid-template-columns: 1fr 2fr; gap: 60px;
+  align-items: start;
+}
+.services-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--gray-200);
+}
+.service-card {
+  background: var(--white); padding: 32px 28px;
+  display: flex; flex-direction: column; min-height: 180px;
+  transition: background 0.3s;
+}
+.service-card:hover { background: var(--off-white); }
+.service-card.highlighted { background: var(--black); color: var(--white); }
+.service-card.highlighted .service-desc { color: rgba(255,255,255,0.6); }
+.service-card.highlighted .service-arrow { color: var(--white); }
+.service-name {
+  font-weight: 600; font-size: 16px; margin-bottom: 10px;
+}
+.service-desc {
+  font-size: 12px; color: var(--gray-600); line-height: 1.6;
+  flex: 1;
+}
+.service-arrow {
+  font-size: 18px; color: var(--black); align-self: flex-end;
+  margin-top: 16px; transition: transform 0.25s;
+}
+.service-card:hover .service-arrow { transform: translateX(4px); }
+.services-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; padding: 10px 24px;
+  border: 1px solid var(--black); border-radius: 999px;
+  transition: all 0.25s;
+}
+.services-cta:hover { background: var(--black); color: var(--white); }
+/* === EXPERIENCE === */
+.experience { padding: 100px 48px; border-top: 1px solid var(--gray-200); }
+.exp-heading {
+  font-family: var(--serif); font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 400; line-height: 1.25; margin-bottom: 12px;
+}
+.exp-subtext {
+  font-size: 13px; color: var(--gray-600); max-width: 380px;
+  margin-bottom: 48px; line-height: 1.7;
+}
+.exp-header {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  margin-bottom: 48px;
+}
+.exp-list { border-top: 1px solid var(--gray-200); }
+.exp-item {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 40px; align-items: baseline;
+  padding: 28px 0; border-bottom: 1px solid var(--gray-200);
+  transition: background 0.25s;
+}
+.exp-item:hover { background: var(--off-white); padding-left: 12px; padding-right: 12px; margin-left: -12px; margin-right: -12px; }
+.exp-role { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+.exp-role-desc { font-size: 12px; color: var(--gray-400); line-height: 1.6; max-width: 500px; }
+.exp-year {
+  font-family: var(--serif); font-size: clamp(28px, 4vw, 48px);
+  font-weight: 400; white-space: nowrap; text-align: right;
+}
+/* === PORTFOLIO === */
+.portfolio { padding: 100px 48px; border-top: 1px solid var(--gray-200); }
+.portfolio-heading {
+  font-family: var(--serif); font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 400; line-height: 1.25; max-width: 480px;
+  margin-bottom: 48px;
+}
+.portfolio-header {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  margin-bottom: 48px; align-items: end;
+}
+.portfolio-desc-right { font-size: 13px; color: var(--gray-600); line-height: 1.7; text-align: right; }
+.portfolio-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.portfolio-card {
+  background: var(--gray-100); border-radius: 12px; overflow: hidden;
+  position: relative; cursor: pointer; transition: transform 0.4s cubic-bezier(0.25,0.1,0,1);
+}
+.portfolio-card:hover { transform: translateY(-4px); }
+.portfolio-card:hover .portfolio-overlay { opacity: 1; }
+.portfolio-card-tall { grid-row: span 2; }
+.portfolio-card-inner {
+  width: 100%; height: 100%; min-height: 220px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 24px; position: relative;
+}
+.portfolio-card-tall .portfolio-card-inner { min-height: 456px; }
+.portfolio-card-label {
+  font-family: var(--serif); font-size: clamp(20px, 2vw, 32px);
+  font-weight: 400; color: var(--black); opacity: 0.15;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.portfolio-card-title {
+  font-weight: 600; font-size: 14px; position: relative; z-index: 2;
+}
+.portfolio-card-desc {
+  font-size: 11px; color: var(--gray-600); margin-top: 4px;
+  position: relative; z-index: 2;
+}
+.portfolio-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.04);
+  opacity: 0; transition: opacity 0.3s;
+}
+/* === CTA === */
+.cta {
+  background: var(--black); color: var(--white);
+  padding: 120px 48px; position: relative;
+}
+.cta-content {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 40px;
+}
+.cta-heading {
+  font-family: var(--serif); font-size: clamp(44px, 6vw, 80px);
+  font-weight: 400; line-height: 1.05;
+}
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 13px; font-weight: 500; padding: 14px 28px;
+  background: rgba(255,255,255,0.1); border-radius: 999px;
+  color: var(--white); border: 1px solid rgba(255,255,255,0.2);
+  transition: all 0.3s; white-space: nowrap; flex-shrink: 0;
+}
+.cta-btn:hover { background: var(--white); color: var(--black); }
+.cta-btn-arrow { font-size: 16px; }
+/* === FOOTER === */
+.footer {
+  background: var(--black); color: rgba(255,255,255,0.5);
+  padding: 60px 48px 32px;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px; margin-bottom: 48px;
+}
+.footer-brand { font-weight: 600; font-size: 18px; color: var(--white); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.footer-brand::before { content:''; width:24px; height:24px; border-radius:50%; background: var(--white); }
+.footer-bio { font-size: 12px; line-height: 1.7; max-width: 280px; }
+.footer-col-title { font-size: 12px; font-weight: 600; color: var(--white); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em; }
+.footer-link { display: block; font-size: 13px; margin-bottom: 10px; transition: color 0.25s; }
+.footer-link:hover { color: var(--white); }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 24px; font-size: 11px; text-align: center;
+  color: rgba(255,255,255,0.35);
+}
+.footer-socials { display: flex; gap: 16px; margin-top: 16px; }
+.footer-social {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 12px; transition: all 0.25s;
+}
+.footer-social:hover { border-color: var(--white); color: var(--white); }
+/* === RESPONSIVE === */
+@media(max-width:900px) {
+  .nav { padding: 16px 24px; }
+  .nav-links { gap: 16px; }
+  .hero,.about,.services,.experience,.portfolio,.cta,.footer { padding-left: 24px; padding-right: 24px; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-photo { display: none; }
+  .about-grid { grid-template-columns: 1fr; }
+  .services-layout { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .exp-header { grid-template-columns: 1fr; }
+  .exp-item { grid-template-columns: 1fr auto; }
+  .portfolio-grid { grid-template-columns: 1fr 1fr; }
+  .portfolio-card-tall { grid-row: span 1; }
+  .cta-content { flex-direction: column; align-items: flex-start; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:600px) {
+  .nav-links { display: none; }
+  .portfolio-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<!-- Loading Screen -->
+<div class="loader" id="loader">
+  <div class="loader-label">Portfolio</div>
+  <div class="loader-words" id="loaderWords"></div>
+  <div class="loader-counter" id="loaderCounter">000</div>
+  <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
+</div>
+
+<div class="page-content" id="pageContent">
+<!-- Nav -->
+<nav class="nav">
+  <a href="#" class="nav-logo">Tejas</a>
+  <div class="nav-links">
+    <a href="#about" class="nav-link">About</a>
+    <a href="#services" class="nav-link">Services</a>
+    <a href="#experience" class="nav-link">Experience</a>
+    <a href="#portfolio" class="nav-link">Portfolio</a>
+    <a href="#contact" class="nav-cta">Get in Touch</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-grid">
+    <div>
+      <h1 class="hero-title reveal" style="--d:0.1s">Full-Stack<br>Developer</h1>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:24px;">
+      <div class="hero-photo reveal" style="--d:0.2s">
+        <div class="hero-photo-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        </div>
+      </div>
+      <p class="hero-desc reveal" style="--d:0.3s"><strong>Hi, I'm Tejas.</strong> A full-stack developer &amp; UI/UX designer building performant digital experiences with React, Node.js, and a sharp eye for design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Marquee -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">React.js</span>
+    <span class="marquee-item">TypeScript</span>
+    <span class="marquee-item">Node.js</span>
+    <span class="marquee-item">MongoDB</span>
+    <span class="marquee-item">TailwindCSS</span>
+    <span class="marquee-item">Figma</span>
+    <span class="marquee-item">Framer Motion</span>
+    <span class="marquee-item">Socket.io</span>
+    <span class="marquee-item">Gemini AI</span>
+    <span class="marquee-item">Webflow</span>
+    <span class="marquee-item">Spline</span>
+    <span class="marquee-item">Zustand</span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">React.js</span>
+    <span class="marquee-item">TypeScript</span>
+    <span class="marquee-item">Node.js</span>
+    <span class="marquee-item">MongoDB</span>
+    <span class="marquee-item">TailwindCSS</span>
+    <span class="marquee-item">Figma</span>
+    <span class="marquee-item">Framer Motion</span>
+    <span class="marquee-item">Socket.io</span>
+    <span class="marquee-item">Gemini AI</span>
+    <span class="marquee-item">Webflow</span>
+    <span class="marquee-item">Spline</span>
+    <span class="marquee-item">Zustand</span>
+  </div>
+</div>
+
+<!-- About -->
+<section class="about" id="about">
+  <div class="section-tag reveal">About Me</div>
+  <h2 class="about-heading reveal" style="--d:0.05s">Design has always been more than just a job &mdash; it's my passion.</h2>
+  <div class="about-grid">
+    <div class="about-img reveal" style="--d:0.1s">
+      <div class="about-img-placeholder"></div>
+    </div>
+    <div class="about-stats">
+      <p class="about-desc reveal" style="--d:0.1s">I'm a full-stack developer and UI/UX designer pursuing B.Tech CSE at LPU. Google UX Design certified, with hands-on experience integrating AI into products and a performance-first approach to everything I build.</p>
+      <div class="stat-item reveal" style="--d:0.15s">
+        <div class="stat-number">+94</div>
+        <div class="stat-label">Lighthouse performance score on<br>Flowdesk — my flagship project</div>
+      </div>
+      <div class="stat-item reveal" style="--d:0.2s">
+        <div class="stat-number">+30%</div>
+        <div class="stat-label">User retention improvement via<br>AI-powered recommendation engine</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section class="services" id="services">
+  <div class="section-tag reveal">Services</div>
+  <div class="services-layout">
+    <div>
+      <h2 class="services-heading reveal" style="--d:0.05s">A comprehensive look at what I offer and how I deliver</h2>
+      <p class="services-desc reveal" style="--d:0.1s">From concept to deployment, I build full-stack products with meticulous attention to design, performance, and user experience.</p>
+      <a href="#contact" class="services-cta reveal" style="--d:0.15s">Get in Touch</a>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal" style="--d:0s">
+        <div class="service-name">Frontend Dev</div>
+        <div class="service-desc">React, TypeScript, TailwindCSS — responsive, high-performance interfaces with fluid animations.</div>
+        <span class="service-arrow">&rarr;</span>
+      </div>
+      <div class="service-card reveal" style="--d:0.06s">
+        <div class="service-name">Backend Dev</div>
+        <div class="service-desc">Node.js, Express, MongoDB — scalable APIs, real-time systems, and robust architecture.</div>
+        <span class="service-arrow">&rarr;</span>
+      </div>
+      <div class="service-card highlighted reveal" style="--d:0.12s">
+        <div class="service-name">UI/UX Design</div>
+        <div class="service-desc">Figma, Webflow, Framer — user research, wireframing, prototyping, and design systems.</div>
+        <span class="service-arrow">&rarr;</span>
+      </div>
+      <div class="service-card reveal" style="--d:0.18s">
+        <div class="service-name">AI Integration</div>
+        <div class="service-desc">Gemini API, ML models — intelligent features like recommendation engines and AI assistants.</div>
+        <span class="service-arrow">&rarr;</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Experience -->
+<section class="experience" id="experience">
+  <div class="section-tag reveal">Experience</div>
+  <div class="exp-header">
+    <div>
+      <h2 class="exp-heading reveal" style="--d:0.05s">A yearly snapshot of my creative growth</h2>
+    </div>
+    <div>
+      <p class="exp-subtext reveal" style="--d:0.1s">An annual summary that captures my journey and development throughout the years.</p>
+    </div>
+  </div>
+  <div class="exp-list">
+    <div class="exp-item reveal" style="--d:0s">
+      <div>
+        <div class="exp-role">B.Tech CSE at Lovely Professional University</div>
+        <div class="exp-role-desc">Pursuing computer science with focus on full-stack development, AI/ML, and design systems.</div>
+      </div>
+      <div class="exp-year">2023 - Now</div>
+    </div>
+    <div class="exp-item reveal" style="--d:0.06s">
+      <div>
+        <div class="exp-role">Google UX Design Certificate</div>
+        <div class="exp-role-desc">Comprehensive UX training via Coursera — user research, wireframing, prototyping, and usability testing.</div>
+      </div>
+      <div class="exp-year">2024</div>
+    </div>
+    <div class="exp-item reveal" style="--d:0.12s">
+      <div>
+        <div class="exp-role">AI/ML Training — LPU</div>
+        <div class="exp-role-desc">Built a recommendation engine with 30% retention improvement using supervised and unsupervised learning.</div>
+      </div>
+      <div class="exp-year">2024</div>
+    </div>
+    <div class="exp-item reveal" style="--d:0.18s">
+      <div>
+        <div class="exp-role">Top 10 Finalist — Code-A-Haunt Hackathon</div>
+        <div class="exp-role-desc">Competed against 50+ teams, showcasing rapid prototyping and full-stack problem solving under pressure.</div>
+      </div>
+      <div class="exp-year">2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section class="portfolio" id="portfolio">
+  <div class="section-tag reveal">Portfolio</div>
+  <div class="portfolio-header">
+    <h2 class="portfolio-heading reveal" style="--d:0.05s">Explore my portfolio of creative solutions</h2>
+    <p class="portfolio-desc-right reveal" style="--d:0.1s">Full-stack products built with performance, design, and user experience at the core.</p>
+  </div>
+  <div class="portfolio-grid">
+    <div class="portfolio-card portfolio-card-tall reveal" style="--d:0s">
+      <div class="portfolio-card-inner" style="background:linear-gradient(135deg,#f0f0f0,#e0e0e0);">
+        <span class="portfolio-card-label">FLOW</span>
+        <div class="portfolio-overlay"></div>
+        <div class="portfolio-card-title">Flowdesk</div>
+        <div class="portfolio-card-desc">MERN productivity OS &bull; Gemini AI &bull; Lighthouse 94</div>
+      </div>
+    </div>
+    <div class="portfolio-card reveal" style="--d:0.06s">
+      <div class="portfolio-card-inner" style="background:linear-gradient(135deg,#e8e8e8,#d8d8d8);">
+        <span class="portfolio-card-label">GOFEX</span>
+        <div class="portfolio-overlay"></div>
+        <div class="portfolio-card-title">Gofex</div>
+        <div class="portfolio-card-desc">Doorstep repair booking &bull; 3 user roles</div>
+      </div>
+    </div>
+    <div class="portfolio-card reveal" style="--d:0.12s">
+      <div class="portfolio-card-inner" style="background:linear-gradient(135deg,#eaeaea,#dcdcdc);">
+        <span class="portfolio-card-label">AI</span>
+        <div class="portfolio-overlay"></div>
+        <div class="portfolio-card-title">Recommendation Engine</div>
+        <div class="portfolio-card-desc">ML-powered &bull; 30% retention boost</div>
+      </div>
+    </div>
+    <div class="portfolio-card reveal" style="--d:0.06s">
+      <div class="portfolio-card-inner" style="background:linear-gradient(135deg,#e4e4e4,#d4d4d4);">
+        <span class="portfolio-card-label">UI</span>
+        <div class="portfolio-overlay"></div>
+        <div class="portfolio-card-title">Design Systems</div>
+        <div class="portfolio-card-desc">Figma &bull; Webflow &bull; Component libraries</div>
+      </div>
+    </div>
+    <div class="portfolio-card reveal" style="--d:0.12s">
+      <div class="portfolio-card-inner" style="background:linear-gradient(135deg,#ececec,#dcdcdc);">
+        <span class="portfolio-card-label">3D</span>
+        <div class="portfolio-overlay"></div>
+        <div class="portfolio-card-title">Spline Experiments</div>
+        <div class="portfolio-card-desc">Interactive 3D &bull; Web experiences</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="cta-content">
+    <h2 class="cta-heading reveal">Let's Connect<br>There</h2>
+    <a href="mailto:tejaskrishna2018@gmail.com" class="cta-btn reveal" style="--d:0.1s">
+      <span class="cta-btn-arrow">&raquo;</span> Hire Me Now
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Tejas</div>
+      <p class="footer-bio">Full-stack developer &amp; UI/UX designer. B.Tech CSE at LPU. Building performant, design-driven products.</p>
+      <div class="footer-socials">
+        <a href="https://github.com/Tejas-v-krishna" class="footer-social" target="_blank">GH</a>
+        <a href="https://linkedin.com/in/tejas-v-krishna" class="footer-social" target="_blank">LI</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Address</div>
+      <p class="footer-link">Lovely Professional University<br>Punjab, India</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Email</div>
+      <a href="mailto:tejaskrishna2018@gmail.com" class="footer-link">tejaskrishna2018<br>@gmail.com</a>
+    </div>
+    <div>
+      <div class="footer-col-title">Phone</div>
+      <a href="tel:+916355479672" class="footer-link">+91 63554 79672</a>
+    </div>
+  </div>
+  <div class="footer-bottom">All rights reserved &copy; Tejas V Krishna 2026</div>
+</footer>
+</div>
+
+<script>
+// === LOADING SCREEN ===
+(function() {
+  const loader = document.getElementById('loader');
+  const wordsContainer = document.getElementById('loaderWords');
+  const counterEl = document.getElementById('loaderCounter');
+  const fillEl = document.getElementById('loaderFill');
+  const pageContent = document.getElementById('pageContent');
+  const words = ['Design', 'Create', 'Inspire'];
+  let wordIndex = 0, completed = false;
+  function createWord(text) {
+    const span = document.createElement('span');
+    span.className = 'loader-word'; span.textContent = text; return span;
+  }
+  let currentWordEl = createWord(words[0]);
+  wordsContainer.appendChild(currentWordEl);
+  requestAnimationFrame(() => currentWordEl.classList.add('word-enter'));
+  let wordTimer = setInterval(() => {
+    wordIndex++;
+    if (wordIndex >= words.length) { clearInterval(wordTimer); return; }
+    currentWordEl.classList.remove('word-enter');
+    currentWordEl.classList.add('word-exit');
+    const oldEl = currentWordEl;
+    setTimeout(() => oldEl.remove(), 400);
+    currentWordEl = createWord(words[wordIndex]);
+    wordsContainer.appendChild(currentWordEl);
+    requestAnimationFrame(() => currentWordEl.classList.add('word-enter'));
+  }, 900);
+  const duration = 2700; let startTime = null;
+  function tick(ts) {
+    if (!startTime) startTime = ts;
+    const progress = Math.min((ts - startTime) / duration, 1) * 100;
+    counterEl.textContent = Math.round(progress).toString().padStart(3, '0');
+    fillEl.style.transform = 'scaleX(' + (progress / 100) + ')';
+    if (progress < 100) { requestAnimationFrame(tick); }
+    else if (!completed) {
+      completed = true;
+      setTimeout(() => {
+        loader.classList.add('fade-out');
+        setTimeout(() => {
+          pageContent.classList.add('visible');
+          loader.style.display = 'none';
+          document.querySelectorAll('.hero .reveal').forEach(el => el.classList.add('visible'));
+        }, 600);
+      }, 400);
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+// === SCROLL REVEAL ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// === SMOOTH SCROLL ===
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(link.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
